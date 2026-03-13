@@ -1,0 +1,150 @@
+Expressions are divided into three kinds: Values, types, kinds. Names are divided into variables and constants. Variables must be values and are known at runtime, constants can be either of the three, but must be known at compile-time.
+
+# Runtime variables
+
+## Basic types
+
+All runtime variables must have a type. Declaring a runtime variable looks like this:
+
+```
+x : T
+```
+
+`x` is the name of the variable. The `:` specifies it's a runtime variable. `T` must be a compile-time expression evaluating to a type. Types are capability guarantees for values. Every value has a type. So this statement means: `x` has all the capabilities that `T` guarantees. There are some basic elementary types. The exact list is up to change but may include things like:
+
++ `void` --- only has a single value `nil`
++ `bool` --- either `true` or `false`
++ `int`
++ `float`
++ `str`
+
+## Subtyping
+
+We say a type `A` is a sub-type of a type `B`, if `A` provides all the guarantees that `B` provides, which we notate as `A :< B`. In particular, `A :< A` is true for every type `A`. If `A :< B`, we are allowed to assign values of type `A` to variables of type `B`.
+
+```
+x : A
+y : B = x
+```
+
+Now `y` has the same value as `x`, so holds a value that is technically of type `A`. However at compile-time, `y` is still only typed as `B`, so we can only apply operations on `y` that are guaranteed by `B`. If we try to assign a value of mismatching type to a variable we get a compiler-error.
+
+```
+x : str
+y : int = x
+          ^
+type-error at (2:11): tried assigning value of type str to variable of type int
+```
+
+## Composite types
+
+### Tuples
+
+From existing types, you can make composite types, like tuples.
+
+```
+x : (str, int)
+```
+
+Tuple types guarantee field accesses. In this case, the promise is: `x.0` is a runtime value expression of type `str`, `x.1` is one of type `int`.
+
+### Intersections and Unions
+
+Two more important important ways to combine types other than tuples are intersections and unions. The intersection of two types `A` and `B` is notated as `A & B` and holds the property `A & B :< A` and `A & B :< B`. In fact, it is solely characterized by this universal property: Any type `C` that satisfies both `C :< A` and `C :< B` already satisfies `C :< A & B`. Hence the intersection type guarantees that this sequence of declarations is always valid:
+
+```
+x : A & B
+a : A = x
+b : B = x
+```
+
+The union type works analogously. The union of two types `A` and `B`, notated `A | B`, satisfies `A :< A | B` and `B :< A | B` and is characterized by the universal property: If either `A :< C` and `B :< C`, then `A | B :< C`. Or, alternatively, if either `C :< A` or `C :< B` is true, then `C :< A | B` also holds. Hence the following is sound:
+
+```
+a : A
+x : A | B = a
+b : B
+y : A | B = b
+```
+
+### Functions
+
+A function is a variable that can be called on runtime using a runtime value to return another runtime value. The input and output types need to be specified. The type of a function taking an input of type `A` and returning an output of type `B` is notated as `A -> B`. So, declaring
+
+```
+f : A -> B
+```
+
+guarantees that
+
+```
+x : A
+y : B = f(x)
+```
+
+is valid. Any expression followed by parentheses is considered a function call. The pair of parentheses along with everything inside is called the argument. Functions that are not supposed to return anything should simply return `void`. Conceptually, functions that don't take an argument also have `void` as an input type. For aesthetic reasons, we prefer to write the input type of functions taking no arguments as `()`, which, in contexts where a type is expected, means `void`. When a value is expected, `()` means `nil`. Hence we can declare and call functions taking and returning nothing as:
+
+```
+f : () -> void
+f()
+```
+
+Here the argument evaluates to `nil`, and the function call returns a value of type `void`.
+
+Functions with multiple arguments are modeled using tuples as arguments.
+
+```
+add : (float, float) -> float
+add(4.3, 2.6)
+```
+
+## Type inference
+
+For most runtime value expressions, types can be inferred. All value literals can be type-inferred. All runtime-variables have a type known at compile-time. So do fields and function call results. Therefore, we can use type-inferred declarations.
+
+```
+x := ("Hello world", 5)
+y := (x.1, x.0)
+```
+
+Here, compiler is able to infer:
+
+```
+x : (str, int)
+x.1 : int
+x.0 : str
+y : (int, str)
+```
+
+# Compile-time constants
+
+Compile-time constants are declared using `::`, rather than `:`, also followed by a compile-time constant, which may evaluate to either a type or kind. The latter is the more elementary case, the former is just a special case of the `value` kind.
+
+```
+CONSTANT :: K
+```
+
+If `K` is a kind, this means `CONSTANT` has kind `K`, if `K` is a type, `CONSTANT` has kind `value`, but the compiler will have more information when typing the assigned value.
+
+We have not yet talked about mutability of variables, which is generally restricted, but it's important to stress already that compile-time variables can NEVER be mutated.
+
+## The `value`-kind
+
+
+## The `type`-kind
+
+We can declare our own types, but to type runtime variables with them, they must be known at compile-time. We can declare compile-time variables with `::` rather than `:`, followed by a kind.
+
+```
+T :: type = int
+```
+
+Now `T` is a type known at compile-time, so we can use it to type runtime variables:
+
+```
+x : T = 42
+```
+
+## Functors
+
+## The `kind`-kind
