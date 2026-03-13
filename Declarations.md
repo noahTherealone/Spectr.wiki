@@ -123,7 +123,7 @@ To define the value of a function, you can use function expressions, which are w
 double : int -> int = n -> 2*n
 ```
 
-For more details this see the [Functions](url)-page. We mention this here already to better understand functors later.
+For more details this see the [Functions](https://github.com/noahTherealone/Spectr/wiki/Functions)-page. We mention this here already to better understand functors later.
 
 ## Type inference
 
