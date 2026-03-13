@@ -130,6 +130,19 @@ We have not yet talked about mutability of variables, which is generally restric
 
 ## The `value`-kind
 
+We can use the `value`-kind to make values like those used at runtime known at compile-time.
+
+```
+PI :: value = 3.14
+```
+
+Types of values can usually be inferred. If they can not, this will throw a compiler error. For those cases, we can also specify a type rather than just the `value` kind. In general, specifying a type is encouraged for clarity.
+
+```
+PI :: float = 3.14
+```
+
+If the assigned value doesn't match the specified type, this will also throw a compiler error.
 
 ## The `type`-kind
 
