@@ -54,6 +54,12 @@ x.2
 type-error at (1:3): type (str, int) does not have a field '2'
 ```
 
+### Product types and power types (arrays)
+
+The type `(str, int)` can also be written as `str * int`. The product of two non-tuple types is the tuple containing them both in that order, but multiple tuples get concatenated by this operation. So, for example, `int * (str, bool)` evaluates to `(int, str, bool)`, and `(bool, (int, str)) * (float, void)` evaluates to `(bool, (int, str), float, void)`. One exception is `void`: `void * T` and `T * void` evaluate to `T`, always.
+
+For longer tuples containing only a single type in all places, we can use the exponent shorthand `T ** 100`. This is a tuple of length `100` containing only entries of type `T`.
+
 ### Structural Types
 
 You can also use structural types, which are similar to tuples, but have named fields. They are written as a bracket-enclosed sequence of field declarations, which are written like variable declarations but cannot assign an initialization value.
@@ -155,12 +161,12 @@ If `K` is a kind, this means `CONSTANT` has kind `K`, if `K` is a type, `CONSTAN
 
 We have not yet talked about mutability of variables, which is generally restricted, but it's important to stress already that compile-time variables can NEVER be mutated.
 
-## The `value`-kind
+## The `Value`-kind
 
 We can use the `value`-kind to make values like those used at runtime known at compile-time.
 
 ```
-PI :: value = 3.14
+PI :: Value = 3.14
 ```
 
 Types of values can usually be inferred. If they can not, this will throw a compiler error. For those cases, we can also specify a type rather than just the `value` kind. In general, specifying a type is encouraged for clarity.
@@ -171,12 +177,12 @@ PI :: float = 3.14
 
 If the assigned value doesn't match the specified type, this will also throw a compiler error.
 
-## The `type`-kind
+## The `Type`-kind
 
 We can declare our own types, but to type runtime variables with them, they must be known at compile-time. We can declare compile-time variables with `::` rather than `:`, followed by a kind.
 
 ```
-T :: type = int
+T :: Type = int
 ```
 
 Now `T` is a type known at compile-time, so we can use it to type runtime variables:
@@ -187,6 +193,24 @@ x : T = 42
 
 ## Functors
 
-Functors are 
+### Functor kinds
+
+Functors are like functions, but can be evaluated at compile time. A functor kind is specified using two kinds separated by a `=>` symbol.
+
+```
+Functor :: Type => Type
+```
+
+Functors can be called like functions, but with `<>` rather than `()` enclosing the argument.
+
+```
+Functor<int>
+```
+
+This now evaluates to a type, and since it is known at compile-time, it can be used to type runtime variables. So functors can encapsulate generic types.
+
+### Functor types
 
 ## The `kind`-kind
+
+## Kind inference
