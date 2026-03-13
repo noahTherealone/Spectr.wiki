@@ -1,0 +1,1 @@
+Spectr is a high-level, statically typed, multi-paradigm language with heavy emphasis on functional programming and a hyper-expressive type system.
