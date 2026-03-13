@@ -1,4 +1,4 @@
-Expressions are divided into three kinds: Values, types, kinds. Names are divided into variables and constants. Variables must be values and are known at runtime, constants can be either of the three, but must be known at compile-time.
+Expressions are divided into four kinds, three elementary and iterative: `value`, `type`, `kind`, and functors. Expressions are also divided into variables and constants. Variables must be of kind `value` and are known at runtime, constants can be either of the three, but must be known at compile-time.
 
 # Runtime variables
 
@@ -46,7 +46,26 @@ From existing types, you can make composite types, like tuples.
 x : (str, int)
 ```
 
-Tuple types guarantee field accesses. In this case, the promise is: `x.0` is a runtime value expression of type `str`, `x.1` is one of type `int`.
+Tuple types guarantee field accesses. In this case, the promise is: `x.0` is a runtime value expression of type `str`, `x.1` is one of type `int`. The dot signifies a field access, and tuples have numbered fields. Trying to access a field not guaranteed by the expression's type results in a compiler error.
+
+```
+x.2
+  ^
+type-error at (1:3): type (str, int) does not have a field '2'
+```
+
+### Structural Types
+
+You can also use structural types, which are similar to tuples, but have named fields. They are written as a bracket-enclosed sequence of field declarations, which are written like variable declarations but cannot assign an initialization value.
+
+```
+x : [
+    name : str
+    number : int
+]
+```
+
+Now `x.name` is valid and of type `str`, and `x.number` is valid and of type `int`. This is, however, already ALL this means. A type like this doesn't not define actual implementation structure, memory layout, or anything like that. It's just a promise of field access. Using structural type literals like this is also not recommended, but the possibility of doing so is important conceptual groundwork.
 
 ### Intersections and Unions
 
@@ -97,6 +116,14 @@ Functions with multiple arguments are modeled using tuples as arguments.
 add : (float, float) -> float
 add(4.3, 2.6)
 ```
+
+To define the value of a function, you can use function expressions, which are written as a named argument and an expression potentially involving the argument defining the result, separated by an `->`.
+
+```
+double : int -> int = n -> 2*n
+```
+
+For more details this see the [Functions](url)-page. We mention this here already to better understand functors later.
 
 ## Type inference
 
@@ -159,5 +186,7 @@ x : T = 42
 ```
 
 ## Functors
+
+Functors are 
 
 ## The `kind`-kind
