@@ -1,4 +1,22 @@
-Expressions are divided into four kinds, three elementary and iterative: `value`, `type`, `kind`, and functors. Expressions are also divided into variables and constants. Variables must be of kind `value` and are known at runtime, constants can be either of the three, but must be known at compile-time.
+Spectr is expression-based. Expressions represent values, which are used by the runtime. If the value of an expression is known at compile-time, it is called constant. Every value has a type. A type judgment is written as `x : T`, which means "`x` is of type `T`". Types describe which operations can be applied to a value. The type of every expression must be known at compile-time. Types are values of type `type`.
+
+It is possible to bind values to a certain name. If the value may depend on information only available at runtime, or may change in general, that name-binding is called a variable, and can be defined using a variable declaration. If it is fixed and known at compile-time, it can be defined using a constant declaration.
+
+# Constants
+
+Some basic constant expressions are build-in type names. The exact list is subject to change, but may include:
+
++ `void` --- A type with only a single guaranteed existing value
++ `bool` --- A type with only two guaranteed existing values
++ `int` --- A type whose values are integers
++ `float` --- A type whose values are floating-point numbers
++ `str` --- A type whose values are sequences of text characters
+
+All of these are constant values of type `sealed type`, and have associated literals, which which their values can be written as constants.
+
++ `nil` --- The literal of the only value of `void` type
++ `true`, `false` --- The literals for the two values of `bool` type
++ `2`, `42`, `0` --- Examples of literals for values ``
 
 # Runtime variables
 
