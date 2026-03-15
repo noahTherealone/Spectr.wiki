@@ -70,7 +70,7 @@ x.3
 type-error at (1:3): type (str, int, bool) does not have a field '3'
 ```
 
-The same syntax can also be used to write values tuple type. A tuple expression is constant if and only if all its entries are constant.
+The same syntax can also be used to write values of tuple type. A tuple expression is constant if and only if all its entries are constant. The type of a tuple expression can be inferred if the types of all of its elements can be inferred.
 
 ```
 x := ("Hello", 42, false)  # type (str, int, bool) is inferred
